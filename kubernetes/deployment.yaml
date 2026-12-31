@@ -14,7 +14,10 @@ spec:
     spec:
       containers:
         - name: cloudsync-api
-          image: cloudsync-api:v1
+          image: cloudsync-api:v3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: cloudsync-secrets

@@ -1,41 +1,53 @@
-from fastapi import BackgroundTasks
-import asyncio
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, BackgroundTasks
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from jose import jwt, JWTError
 from pydantic import BaseModel
+from jose import jwt, JWTError
 from datetime import datetime, timedelta
+from pymongo import MongoClient
+from dotenv import load_dotenv
+from bson import ObjectId
+import os
+import asyncio
 
+# Load environment variables
+load_dotenv()
+
+MONGODB_URL = os.getenv("MONGODB_URL")
+SECRET_KEY = os.getenv("JWT_SECRET")
+ALGORITHM = "HS256"
+
+if not MONGODB_URL or not SECRET_KEY:
+    raise RuntimeError("MONGODB_URL or JWT_SECRET is missing from .env")
+
+# MongoDB connection
+client = MongoClient(
+    MONGODB_URL,
+    serverSelectionTimeoutMS=10000
+)
+
+database = client["cloudsync_db"]
+
+orders_collection = database["orders"]
+events_collection = database["integration_events"]
+
+# FastAPI application
 app = FastAPI(
     title="CloudSync Enterprise Integration Platform",
-    version="2.0"
+    version="3.0"
 )
-SECRET_KEY = "cloudsync-demo-secret-change-before-production"
-ALGORITHM = "HS256"
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-orders = []
 
-# Demo user
-USERNAME = "admin"
-PASSWORD = "admin123"
-
-
+# Order model
 class Order(BaseModel):
     customer_name: str
     product: str
     amount: float
 
 
-def create_access_token(data: dict):
-    payload = data.copy()
-    payload["exp"] = datetime.utcnow() + timedelta(minutes=30)
-
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
-
-
-def verify_token(token: str = Depends(oauth2_scheme)):
+# Authentication
+def get_current_user(token: str = Depends(oauth2_scheme)):
     try:
         payload = jwt.decode(
             token,
@@ -45,32 +57,68 @@ def verify_token(token: str = Depends(oauth2_scheme)):
 
         username = payload.get("sub")
 
-        if username is None:
-            raise HTTPException(status_code=401, detail="Invalid token")
+        if username != "admin":
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid user"
+            )
 
         return username
 
     except JWTError:
-        raise HTTPException(status_code=401, detail="Token expired or invalid")
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token"
+        )
 
 
+# Home endpoint
 @app.get("/")
 def home():
-    return {"message": "CloudSync Application Running"}
+    return {
+        "message": "CloudSync Application Running"
+    }
 
 
+# Health check
 @app.get("/health")
 def health():
-    return {"status": "Healthy"}
+    try:
+        client.admin.command("ping")
+
+        return {
+            "status": "Healthy",
+            "mongodb": "Connected"
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=503,
+            detail=f"MongoDB connection failed: {str(error)}"
+        )
 
 
+# Login and JWT token generation
 @app.post("/token")
 def login(form_data: OAuth2PasswordRequestForm = Depends()):
 
-    if form_data.username != USERNAME or form_data.password != PASSWORD:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+    if (
+        form_data.username != "admin"
+        or form_data.password != "admin123"
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect username or password"
+        )
 
-    token = create_access_token({"sub": form_data.username})
+    token = jwt.encode(
+        {
+            "sub": form_data.username,
+            "exp": datetime.utcnow() + timedelta(minutes=60)
+        },
+        SECRET_KEY,
+        algorithm=ALGORITHM
+    )
 
     return {
         "access_token": token,
@@ -78,94 +126,120 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()):
     }
 
 
+# Create and save an order
 @app.post("/orders")
 def create_order(
     order: Order,
-    username: str = Depends(verify_token)
+    current_user: str = Depends(get_current_user)
 ):
+    order_data = order.model_dump()
+    order_data["created_at"] = datetime.utcnow()
+    order_data["created_by"] = current_user
 
-    new_order = {
-        "order_id": len(orders) + 1,
-        "customer_name": order.customer_name,
-        "product": order.product,
-        "amount": order.amount,
-        "status": "Received"
-    }
+    result = orders_collection.insert_one(order_data)
 
-    orders.append(new_order)
+    # Convert MongoDB ObjectId to a string
+    order_data["_id"] = str(result.inserted_id)
 
     return {
-        "message": "Order integrated successfully",
-        "created_by": username,
-        "order": new_order
+        "message": "Order saved successfully",
+        "order_id": str(result.inserted_id),
+        "order": order_data
     }
 
-
+# Retrieve all orders
 @app.get("/orders")
-def get_orders():
+def get_orders(
+    current_user: str = Depends(get_current_user)
+):
+
+    orders = list(orders_collection.find())
+
+    for order in orders:
+        order["_id"] = str(order["_id"])
+
     return {
         "total_orders": len(orders),
         "orders": orders
     }
 
 
-@app.get("/integration/status")
-def integration_status():
-    return {
-        "api": "Running",
-        "authentication": "JWT enabled",
-        "integration": "Active"
-    }
-
-
-# Store integration processing results
-integration_events = []
-
-
-async def process_order_async(order_data: dict):
+# Background order processing
+async def process_order(order_data: dict):
 
     await asyncio.sleep(5)
 
-    integration_events.append({
-        "order": order_data,
-        "integration_status": "Processed",
-        "message": "Order sent to external system"
-    })
+    event = {
+        "event": "Order processed",
+        "customer_name": order_data["customer_name"],
+        "product": order_data["product"],
+        "timestamp": datetime.utcnow()
+    }
+
+    events_collection.insert_one(event)
 
 
+# Create an asynchronous order
 @app.post("/orders/async")
 async def create_async_order(
     order: Order,
     background_tasks: BackgroundTasks,
-    username: str = Depends(verify_token)
+    current_user: str = Depends(get_current_user)
 ):
 
-    order_data = {
-        "order_id": len(orders) + 1,
-        "customer_name": order.customer_name,
-        "product": order.product,
-        "amount": order.amount,
-        "status": "Processing"
-    }
+    order_data = order.model_dump()
 
-    orders.append(order_data)
+    order_data["created_at"] = datetime.utcnow()
+    order_data["created_by"] = current_user
+    order_data["processing_status"] = "Accepted"
+
+    result = orders_collection.insert_one(order_data)
 
     background_tasks.add_task(
-        process_order_async,
+        process_order,
         order_data
     )
 
     return {
-        "message": "Order accepted for asynchronous processing",
-        "status": "Processing",
-        "order": order_data
+        "message": "Order accepted for background processing",
+        "order_id": str(result.inserted_id),
+        "status": "Accepted"
     }
 
 
+# Retrieve integration events
 @app.get("/integration/events")
-def get_integration_events():
+def get_events(
+    current_user: str = Depends(get_current_user)
+):
+
+    events = list(events_collection.find())
+
+    for event in events:
+        event["_id"] = str(event["_id"])
 
     return {
-        "total_events": len(integration_events),
-        "events": integration_events
+        "total_events": len(events),
+        "events": events
     }
+
+
+# Integration status
+@app.get("/integration/status")
+def integration_status():
+
+    try:
+        client.admin.command("ping")
+
+        return {
+            "application": "CloudSync",
+            "database": "MongoDB Atlas",
+            "status": "Connected"
+        }
+
+    except Exception:
+        return {
+            "application": "CloudSync",
+            "database": "MongoDB Atlas",
+            "status": "Disconnected"
+        }
