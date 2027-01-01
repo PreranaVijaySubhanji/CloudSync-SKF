@@ -29,6 +29,19 @@
 **CloudSync-SKF** is an enterprise-style cloud integration platform developed using Python and FastAPI.
 
 The project demonstrates how modern applications can expose REST APIs, securely authenticate users, communicate with a cloud-hosted database, process requests asynchronously, and run inside containerized environments.
+---
+
+## 🏗️ System Architecture
+
+The following diagram illustrates the CloudSync-SKF application architecture, CI/CD workflow and infrastructure.
+
+<p align="center">
+  <img src="docs/architecture.png"
+       alt="CloudSync-SKF Architecture"
+       width="100%">
+</p>
+
+---
 
 It brings together multiple DevOps and cloud technologies to demonstrate an end-to-end application delivery workflow.
 
