@@ -1,51 +1,25 @@
 # 🚀 CloudSync-SKF
-### Enterprise Cloud Integration Platform
+## Enterprise Cloud Integration Platform
 
 <p align="center">
-
-  **Building • Integrating • Automating • Deploying**
-
-  A cloud integration platform demonstrating modern API development, database connectivity, containerization, Kubernetes orchestration and automated CI/CD.
-
+  <strong>A Cloud Integration, API Development and DevOps Automation Project</strong>
 </p>
 
 <p align="center">
-
-  ![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
-  ![FastAPI](https://img.shields.io/badge/FastAPI-Framework-009688?logo=fastapi)
-  ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb)
-  ![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker)
-  ![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-326CE5?logo=kubernetes)
-  ![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-D24939?logo=jenkins)
-  ![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?logo=terraform)
-  ![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900?logo=amazonaws)
-
+  <img src="docs/architecture.png" alt="CloudSync-SKF System Architecture" width="100%">
 </p>
 
 ---
 
 ## 🌟 1. Project Overview
 
-**CloudSync-SKF** is an enterprise-style cloud integration platform developed using Python and FastAPI.
+CloudSync-SKF is an enterprise-style cloud integration platform developed using Python, FastAPI, MongoDB Atlas, Docker, Kubernetes, Jenkins and Terraform.
 
-The project demonstrates how modern applications can expose REST APIs, securely authenticate users, communicate with a cloud-hosted database, process requests asynchronously, and run inside containerized environments.
----
+The project demonstrates how modern applications expose REST APIs, implement secure authentication, communicate with cloud-hosted databases, process requests asynchronously, and run inside containerized environments.
 
-## 🏗️ System Architecture
+It also demonstrates automated software testing, continuous integration, continuous deployment and Infrastructure as Code.
 
-The following diagram illustrates the CloudSync-SKF application architecture, CI/CD workflow and infrastructure.
-
-<p align="center">
-  <img src="docs/architecture.png"
-       alt="CloudSync-SKF Architecture"
-       width="100%">
-</p>
-
----
-
-It brings together multiple DevOps and cloud technologies to demonstrate an end-to-end application delivery workflow.
-
-### 🎯 Key Objectives
+### 🎯 Project Objectives
 
 - Develop scalable REST APIs using FastAPI.
 - Implement JWT-based authentication and authorization.
@@ -55,226 +29,269 @@ It brings together multiple DevOps and cloud technologies to demonstrate an end-
 - Orchestrate application containers using Kubernetes.
 - Automate application testing using Pytest.
 - Build an automated CI/CD pipeline using Jenkins.
-- Manage cloud infrastructure using Terraform and AWS.
+- Provision AWS infrastructure using Terraform.
 
 ---
 
-## 🏗️ 2. Technology Stack
+## 🏗️ 2. System Architecture
+
+The CloudSync-SKF architecture combines application development, database integration, containerization, orchestration and automated deployment.
+
+The architecture diagram above illustrates the application's major components and their relationships.
+
+### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| FastAPI | REST API development |
+| JWT | Authentication and authorization |
+| MongoDB Atlas | Cloud database |
+| Docker | Application containerization |
+| Kubernetes | Container orchestration |
+| Jenkins | CI/CD automation |
+| GitHub | Source code management |
+| Pytest | Automated application testing |
+| Terraform | AWS infrastructure provisioning |
+| Amazon S3 | Cloud storage infrastructure |
+
+### Application Delivery Workflow
+
+1. Source code is maintained in GitHub.
+2. Jenkins retrieves the latest application code.
+3. Source files are validated.
+4. Automated Pytest cases are executed.
+5. Docker builds the production application image.
+6. Kubernetes deploys the new application version.
+7. Application health and database connectivity are verified.
+8. Jenkins reports the pipeline result.
+
+---
+
+## 💻 3. Technology Stack
 
 | Category | Technologies |
 |---|---|
 | Programming Language | Python |
 | Backend Framework | FastAPI |
-| API Documentation | Swagger UI, OpenAPI |
+| API Documentation | Swagger / OpenAPI |
 | Authentication | JWT |
 | Database | MongoDB Atlas |
+| Database Driver | PyMongo |
 | Containerization | Docker |
 | Container Orchestration | Kubernetes |
-| CI/CD Automation | Jenkins |
+| CI/CD | Jenkins |
+| Version Control | Git, GitHub |
 | Infrastructure as Code | Terraform |
 | Cloud Platform | AWS |
-| Version Control | Git, GitHub |
 | Automated Testing | Pytest, HTTPX |
 | Development Environment | Visual Studio Code |
+| Local Kubernetes Environment | Docker Desktop |
 
 ---
 
-## ⚡ 3. Application Features
+## ⚡ 4. Application Features
 
-### 🔐 Secure Authentication
+### REST API Development
+- RESTful API development using FastAPI.
+- Structured API endpoints.
+- Automatic Swagger/OpenAPI documentation.
+- JSON-based request and response handling.
+
+### Authentication and Security
 - JWT-based authentication.
-- Token generation through the authentication endpoint.
+- Token generation and validation.
 - Protected API endpoints.
-- Token validation for authorized requests.
+- Authentication failure handling.
 
-### 🔄 API Integration
-- REST API development using FastAPI.
-- Order creation and retrieval.
-- Asynchronous order processing.
-- Integration event tracking.
-
-### 🗄️ Database Integration
+### Database Integration
 - MongoDB Atlas connectivity.
 - Order data persistence.
-- Integration event storage.
-- Database connectivity status monitoring.
+- Integration event tracking.
+- Database connectivity verification.
 
-### 📊 Monitoring and Health Checks
+### Asynchronous Processing
+- Asynchronous order processing.
+- Background task execution.
+- Integration event generation.
+
+### Application Monitoring
 - Application health endpoint.
-- MongoDB connectivity verification.
-- Integration status endpoint.
-- Application logs through Kubernetes.
+- Database integration status endpoint.
+- Application startup and runtime logging.
 
 ---
 
-## 🔌 4. API Endpoints
+## 🔗 5. API Endpoints
 
-The application provides the following REST API endpoints:
+The application exposes the following REST API endpoints:
 
 | HTTP Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Application welcome endpoint |
-| GET | `/health` | Check application health and database connectivity |
+| GET | `/` | Application welcome |
+| GET | `/health` | Application health check |
 | POST | `/token` | Generate JWT authentication token |
-| POST | `/orders` | Create a new order |
-| GET | `/orders` | Retrieve existing orders |
-| POST | `/orders/async` | Submit an asynchronous order |
+| POST | `/orders` | Create an order |
+| GET | `/orders` | Retrieve orders |
+| POST | `/orders/async` | Process orders asynchronously |
 | GET | `/integration/events` | Retrieve integration events |
-| GET | `/integration/status` | Verify MongoDB integration status |
+| GET | `/integration/status` | Check database integration status |
 
-### 📖 Interactive API Documentation
+### Swagger API Documentation
 
-FastAPI automatically generates interactive Swagger documentation.
+FastAPI automatically generates interactive API documentation.
 
-Access it locally:
+Local Swagger URL:
 
 `http://127.0.0.1:8000/docs`
 
-Use Swagger UI to explore endpoints, submit API requests and inspect responses.
+---
+
+## 🗄️ 6. MongoDB Atlas Integration
+
+CloudSync-SKF uses MongoDB Atlas as its cloud-hosted database.
+
+### Database Configuration
+
+| Component | Configuration |
+|---|---|
+| Database | `cloudsync_db` |
+| Collection | `orders` |
+| Collection | `integration_events` |
+| Database Platform | MongoDB Atlas |
+| Connectivity | PyMongo |
+
+### Database Functionality
+
+- Establishes a connection with MongoDB Atlas.
+- Stores order information.
+- Retrieves stored order records.
+- Records integration events.
+- Provides a database connectivity status endpoint.
+
+Database credentials are maintained through environment variables and Kubernetes Secrets rather than being hardcoded into the application.
 
 ---
 
-## 🐳 5. Docker – Application Containerization
+## 🐳 7. Docker Containerization
 
-Docker is used to package the FastAPI application and its dependencies into a portable container image.
+Docker is used to package the FastAPI application and its dependencies into portable containers.
 
 ### Production Docker Image
 
 `cloudsync-api`
 
+The production Docker image contains:
+
+- Python 3.12 slim base image.
+- Application dependencies.
+- FastAPI application source code.
+- Uvicorn application server.
+
 ### Automated Testing Docker Image
 
 `cloudsync-api-test`
 
-### Docker Implementation
+A separate Docker image is used to execute automated Pytest cases in an isolated environment.
 
-- Created a production Dockerfile.
-- Configured Python 3.12 as the base image.
-- Installed application dependencies.
-- Packaged application source code.
-- Created a separate Docker image for automated testing.
-- Executed Pytest inside an isolated Docker container.
+### Docker Commands
 
-**Objective:** Maintain consistent application environments and simplify deployment.
+Build the production image:
+
+```bash
+docker build -t cloudsync-api:latest .
+```
+
+Build the automated testing image:
+
+```bash
+docker build -f Dockerfile.test -t cloudsync-api-test:latest .
+```
+
+Run automated tests:
+
+```bash
+docker run --rm cloudsync-api-test:latest
+```
 
 ---
 
-## ☸️ 6. Kubernetes – Container Orchestration
+## ☸️ 8. Kubernetes Deployment
 
-The application is deployed to a local Kubernetes cluster using Docker Desktop Kubernetes.
+The application is deployed to a local Kubernetes cluster provided by Docker Desktop.
+
+Kubernetes manages application containers and maintains the configured replica count.
 
 ### Kubernetes Configuration
 
-| Configuration | Value |
+| Component | Configuration |
 |---|---|
+| Cluster | Docker Desktop Kubernetes |
 | Deployment | `cloudsync-deployment` |
-| Application | `cloudsync-api` |
+| Application Label | `app=cloudsync` |
+| Container Name | `cloudsync-api` |
 | Replicas | 2 |
 | Service | `cloudsync-service` |
 | Service Type | NodePort |
 | Container Port | 8000 |
 | NodePort | 30080 |
-| Kubernetes Environment | Docker Desktop |
 
-### Kubernetes Capabilities Demonstrated
+### Kubernetes Operations
 
-- Application deployment using Kubernetes manifests.
-- Deployment management.
-- Multiple application replicas.
-- Container image updates.
-- Rolling deployments.
-- Pod status verification.
-- Application health validation.
-- Kubernetes service exposure.
-
-**Deployment Verification:** The application successfully reached a 2/2 ready replica state during Jenkins Build #12.
-
----
-
-## 🔄 7. Jenkins – CI/CD Automation
-
-Jenkins automates the application delivery process by integrating GitHub, Docker, Pytest and Kubernetes.
-
-The pipeline ensures that automated tests execute successfully before the production Docker image is built and deployed.
-
-### 🚀 CI/CD Pipeline Workflow
-
-**Stage 1 – GitHub Checkout**
-- Clone the latest application source code.
-- Retrieve the main branch.
-
-**Stage 2 – Source Validation**
-- Verify application files.
-- Validate Dockerfiles.
-- Check automated test files.
-- Validate Kubernetes deployment configuration.
-
-**Stage 3 – Automated Pytest Testing**
-- Build the testing Docker image.
-- Execute automated API test cases.
-- Stop the pipeline if tests fail.
-
-**Stage 4 – Production Docker Build**
-- Build the production application image.
-- Tag the image using the Jenkins build number.
-
-**Stage 5 – Kubernetes Deployment**
-- Update the Kubernetes deployment image.
-- Perform a rolling update.
-- Verify deployment rollout status.
-
-**Stage 6 – Application Health Test**
-- Check the FastAPI application health endpoint.
-- Retry when the application is still starting.
-
-**Stage 7 – MongoDB Integration Test**
-- Verify MongoDB Atlas connectivity.
-- Validate the integration status response.
-
-**Stage 8 – Deployment Verification**
-- Verify Kubernetes deployment status.
-- Check running pods.
-- Verify Kubernetes services.
-
-### Jenkins Pipeline Result
-
-| Pipeline Stage | Build #12 |
-|---|---|
-| GitHub Checkout | ✅ PASSED |
-| Source Validation | ✅ PASSED |
-| Automated Pytest Testing | ✅ PASSED |
-| Production Docker Build | ✅ PASSED |
-| Kubernetes Deployment | ✅ PASSED |
-| Application Health Test | ✅ PASSED |
-| MongoDB Integration Test | ✅ PASSED |
-| Deployment Verification | ✅ PASSED |
-
-**🏆 Latest Verified Jenkins Build: #12 – SUCCESS**
-
----
-
-## 🧪 8. Automated Testing with Pytest
-
-Pytest is used to validate application functionality before production deployment.
-
-### Test Coverage
-
-| No. | Test Case | Result |
-|---|---|---|
-| 1 | Home Endpoint | ✅ PASSED |
-| 2 | Health Endpoint | ✅ PASSED |
-| 3 | Successful Login | ✅ PASSED |
-| 4 | Failed Login | ✅ PASSED |
-| 5 | Orders Without Authentication | ✅ PASSED |
-| 6 | Create Order | ✅ PASSED |
-| 7 | Retrieve Orders | ✅ PASSED |
-| 8 | MongoDB Integration Status | ✅ PASSED |
-| 9 | Integration Events | ✅ PASSED |
-
-### Test Execution
+Check cluster nodes:
 
 ```bash
-pytest -v
+kubectl get nodes
 ```
 
-### Latest Test Results
+Check deployments:
+
+```bash
+kubectl get deployments
+```
+
+Check application pods:
+
+```bash
+kubectl get pods -l app=cloudsync
+```
+
+Check services:
+
+```bash
+kubectl get services
+```
+
+Check deployment rollout:
+
+```bash
+kubectl rollout status deployment/cloudsync-deployment
+```
+
+### Deployment Configuration
+
+Kubernetes deployment manifests are maintained in the `kubernetes/` directory.
+
+Application configuration and database credentials are supplied through the Kubernetes Secret named:
+
+`cloudsync-secrets`
+
+**Deployment scope:** The application currently runs on local Docker Desktop Kubernetes. An AWS EKS deployment is not part of this implementation.
+
+---
+
+## 🔄 9. Jenkins CI/CD Pipeline
+
+Jenkins automates the application delivery process from source code checkout through deployment verification.
+
+### Pipeline Stages
+
+| Stage | Description |
+|---|---|
+| 1. GitHub Checkout | Retrieves source code from GitHub |
+| 2. Source Validation | Validates required project files |
+| 3. Automated Pytest Testing | Executes application test cases |
+| 4. Production Docker Build | Builds the production container image |
+| 5. Kubernetes Deployment | Deploys the new application image |
+| 6. Application Health Test | Verifies application health |
+| 7. MongoDB Integration Test | Checks database connectivity |
+| 8. Deployment Verification | Verifies deployments,
